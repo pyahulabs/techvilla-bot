@@ -1,6 +1,6 @@
 # TechVilla Bot · Asistente de atención al cliente con LLM + RAG
 
-![CI](https://github.com/pyahulabs/hola/actions/workflows/techvilla-bot.yml/badge.svg)
+![CI](https://github.com/pyahulabs/techvilla-bot/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-336791)
@@ -163,8 +163,8 @@ el webhook de Telegram que desde `/admin/chat`, y los tests pueden probar cada p
 Requisitos: Docker con Docker Compose.
 
 ```bash
-git clone https://github.com/pyahulabs/hola.git
-cd hola/techvilla-bot
+git clone https://github.com/pyahulabs/techvilla-bot.git
+cd techvilla-bot
 cp .env.example .env          # completá ANTHROPIC_API_KEY, ADMIN_API_KEY, etc.
 docker compose up --build     # app en http://localhost:8000 + PostgreSQL con pgvector
 ```
@@ -372,15 +372,6 @@ make test-docker            # todo dentro de Docker, sin instalar nada local
 
 ## Despliegue
 
-> **Recomendación:** como es un proyecto de portafolio, conviene que viva en **su propio
-> repositorio**. Para extraerlo con todo su historial:
-> ```bash
-> git subtree split --prefix techvilla-bot -b techvilla-bot-only
-> git push git@github.com:TU_USUARIO/techvilla-bot.git techvilla-bot-only:main
-> ```
-> Después mové `.github/workflows/techvilla-bot.yml` a ese repo y quitale `working-directory` y
-> los filtros `paths`.
-
 ### Memoria y costos
 
 El modelo de embeddings corre dentro del proceso web. Estimación (no medida en un deploy real):
@@ -393,24 +384,22 @@ multilingüe.
 
 [`render.yaml`](render.yaml) crea la base PostgreSQL y el servicio web en un solo paso.
 
-1. Subí el proyecto a GitHub (idealmente en su propio repo, ver arriba).
-2. En [Render](https://dashboard.render.com): **New → Blueprint** y elegí el repo. Si el proyecto
-   sigue en una subcarpeta, indicá `techvilla-bot/render.yaml` como ruta del blueprint y agregá
-   `rootDir: techvilla-bot` al servicio en el archivo.
-3. Render te pide los valores marcados `sync: false`:
+1. En [Render](https://dashboard.render.com): **New → Blueprint** y elegí este repo (Render
+   tiene que tener acceso a él: si es privado, autorizalo al conectar GitHub).
+2. Render te pide los valores marcados `sync: false`:
    - `ANTHROPIC_API_KEY`: tu API key de Anthropic.
    - `TELEGRAM_BOT_TOKEN`: el token de BotFather.
    - `TELEGRAM_WEBHOOK_SECRET`: generado con `secrets.token_urlsafe(32)`.
    - `PUBLIC_BASE_URL`: dejalo vacío por ahora.
-4. **Apply.** Render crea la base (con pgvector disponible), construye la imagen y la despliega.
+3. **Apply.** Render crea la base (con pgvector disponible), construye la imagen y la despliega.
    Al arrancar, el contenedor corre las migraciones (que ejecutan `CREATE EXTENSION vector`), el
    seed y la ingesta (`AUTO_SEED=true`).
-5. Copiá la URL del servicio (ej. `https://techvilla-bot.onrender.com`), cargala en
+4. Copiá la URL del servicio (ej. `https://techvilla-bot.onrender.com`), cargala en
    `PUBLIC_BASE_URL` y verificá `https://.../health`.
-6. Registrá el webhook desde tu máquina con esas variables en tu `.env`:
+5. Registrá el webhook desde tu máquina con esas variables en tu `.env`:
    `python -m scripts.set_webhook` (o desde la **Shell** del servicio en Render:
    `python -m scripts.set_webhook`).
-7. `ADMIN_API_KEY` la genera Render: la ves en **Environment** del servicio.
+6. `ADMIN_API_KEY` la genera Render: la ves en **Environment** del servicio.
 
 El blueprint usa `plan: standard` (2 GB) para el servicio web por la memoria del modelo. Para
 probar gratis: `plan: free` + `EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2` (puede
@@ -421,8 +410,7 @@ tarda en responder mientras arranca).
 
 [`railway.toml`](railway.toml) configura el build con el Dockerfile y el health check.
 
-1. En [Railway](https://railway.com): **New Project → Deploy from GitHub repo** y elegí el repo
-   (si está en subcarpeta, en **Settings → Root Directory** poné `techvilla-bot`).
+1. En [Railway](https://railway.com): **New Project → Deploy from GitHub repo** y elegí el repo.
 2. Agregá una base **PostgreSQL con pgvector**: **New → Template** y buscá "pgvector". La
    migración inicial ejecuta `CREATE EXTENSION vector`; si la base no trae la extensión, ese
    paso falla y el deploy lo muestra en los logs.

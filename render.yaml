@@ -14,7 +14,6 @@ services:
     name: techvilla-bot
     runtime: docker
     dockerfilePath: ./Dockerfile
-    # Si desplegás desde un monorepo, agregá: rootDir: techvilla-bot
     # Con el modelo de embeddings multilingüe la app usa ~1 GB de RAM: los planes
     # free/starter (512 MB) se quedan cortos. Ver "Despliegue" en el README.
     plan: standard
