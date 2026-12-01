@@ -1,5 +1,6 @@
 """Configuración de la aplicación, leída de variables de entorno (y de `.env` en local)."""
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -62,6 +63,15 @@ class Settings(BaseSettings):
         for prefix in ("postgres://", "postgresql://"):
             if value.startswith(prefix):
                 return "postgresql+asyncpg://" + value.removeprefix(prefix)
+        return value
+
+    @field_validator("telegram_webhook_secret")
+    @classmethod
+    def check_webhook_secret_charset(cls, value: SecretStr) -> SecretStr:
+        # Restricción de Telegram para secret_token en setWebhook.
+        secret = value.get_secret_value()
+        if secret and not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", secret):
+            raise ValueError("TELEGRAM_WEBHOOK_SECRET solo admite letras, números, '_' y '-'")
         return value
 
     @property

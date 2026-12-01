@@ -1,0 +1,11 @@
+# Configuración de Railway (config as code). La base PostgreSQL con pgvector se
+# agrega aparte desde el panel; ver "Despliegue en Railway" en el README.
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

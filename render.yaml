@@ -1,0 +1,53 @@
+# Blueprint de Render: crea la base PostgreSQL y el servicio web en un solo paso.
+# Docs: https://render.com/docs/blueprint-spec
+databases:
+  - name: techvilla-db
+    databaseName: techvilla
+    user: techvilla
+    postgresMajorVersion: "16"
+    # Render Postgres incluye pgvector; la migración inicial lo habilita con
+    # CREATE EXTENSION. "free" sirve para probar pero expira a los 30 días.
+    plan: basic-256mb
+
+services:
+  - type: web
+    name: techvilla-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # Si desplegás desde un monorepo, agregá: rootDir: techvilla-bot
+    # Con el modelo de embeddings multilingüe la app usa ~1 GB de RAM: los planes
+    # free/starter (512 MB) se quedan cortos. Ver "Despliegue" en el README.
+    plan: standard
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: techvilla-db
+          property: connectionString
+      - key: APP_ENV
+        value: production
+      - key: LOG_FORMAT
+        value: json
+      - key: AUTO_SEED
+        value: "true"
+      - key: LLM_PROVIDER
+        value: anthropic
+      - key: LLM_MODEL
+        value: claude-opus-5-5
+      - key: EMBEDDING_PROVIDER
+        value: huggingface
+      # Generado por Render (lo ves en el panel → Environment).
+      - key: ADMIN_API_KEY
+        generateValue: true
+      # Secretos que cargás vos en el panel (sync: false = no se guardan en el repo).
+      # TELEGRAM_WEBHOOK_SECRET no usa generateValue: Render genera base64 (+ / =)
+      # y Telegram solo acepta letras, números, "_" y "-".
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false

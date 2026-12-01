@@ -30,6 +30,11 @@ def test_database_url_is_normalized_for_asyncpg(raw: str):
     assert settings.database_url == "postgresql+asyncpg://u:p@host:5432/db"
 
 
+def test_webhook_secret_must_use_telegram_charset():
+    with pytest.raises(ValueError, match="TELEGRAM_WEBHOOK_SECRET"):
+        Settings(_env_file=None, telegram_webhook_secret="abc+/=")  # type: ignore[call-arg]
+
+
 # --------------------------------------------------------------------------- #
 # Telegram
 # --------------------------------------------------------------------------- #
