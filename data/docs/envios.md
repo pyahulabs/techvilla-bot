@@ -1,6 +1,6 @@
 # Envíos y entregas
 
-TechVilla hace envíos a todo el Paraguay. Este documento explica los costos, los plazos y cómo seguir tu pedido.
+TechVilla hace envíos a domicilio a los 17 departamentos del Paraguay y a Asunción.
 
 ## Zonas, costos y plazos
 

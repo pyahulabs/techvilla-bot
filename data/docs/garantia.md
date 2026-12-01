@@ -1,6 +1,6 @@
 # Política de garantía
 
-Todos los productos que vende TechVilla son nuevos, originales y tienen garantía. Esta política explica qué cubre la garantía, cuánto dura y cómo hacer un reclamo.
+Todos los productos que vende TechVilla son nuevos, originales y tienen garantía oficial.
 
 ## Plazos de garantía
 
