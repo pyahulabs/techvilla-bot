@@ -1,0 +1,54 @@
+# Desarrollo local: docker compose up --build
+services:
+  db:
+    image: pgvector/pgvector:pg16  # PostgreSQL 16 con la extensión pgvector instalada
+    environment:
+      POSTGRES_USER: techvilla
+      POSTGRES_PASSWORD: techvilla
+      POSTGRES_DB: techvilla
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techvilla -d techvilla"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      args:
+        INSTALL_EMBEDDINGS: ${INSTALL_EMBEDDINGS:-true}
+        PRELOAD_EMBEDDING_MODEL: ${PRELOAD_EMBEDDING_MODEL:-true}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://techvilla:techvilla@db:5432/techvilla
+      AUTO_SEED: ${AUTO_SEED:-true}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Tests dentro de Docker: docker compose --profile test run --rm tests
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      args:
+        INSTALL_EMBEDDINGS: "false"
+        INSTALL_DEV: "true"
+    entrypoint: []
+    command: ["sh", "-c", "ruff check . && mypy app scripts && pytest -q"]
+    environment:
+      TEST_DATABASE_URL: postgresql+asyncpg://techvilla:techvilla@db:5432/techvilla_test
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
