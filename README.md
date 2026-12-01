@@ -187,7 +187,8 @@ reemplaza al LLM: decide cuándo llamar a las tools y responde con el fragmento 
 RAG. Sirve para probar todo el sistema gratis.
 
 **Sin descargar el modelo de embeddings** (máquinas lentas o sin acceso a Hugging Face):
-`INSTALL_EMBEDDINGS=false docker compose up --build` y `EMBEDDING_PROVIDER=hashing` en `.env`.
+`INSTALL_EMBEDDINGS=false docker compose up --build` con `EMBEDDING_PROVIDER=hashing` y
+`RAG_MIN_SCORE=0.1` en `.env` (la similitud léxica da puntajes más bajos que el modelo semántico).
 
 ### Opción B: Python local + PostgreSQL en Docker
 
