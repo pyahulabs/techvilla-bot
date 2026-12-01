@@ -1,6 +1,7 @@
 """Motor y fábrica de sesiones async de SQLAlchemy."""
 
 from collections.abc import AsyncIterator
+from typing import Any
 
 from fastapi import Request
 from sqlalchemy.ext.asyncio import (
@@ -13,9 +14,9 @@ from sqlalchemy.ext.asyncio import (
 SessionFactory = async_sessionmaker[AsyncSession]
 
 
-def create_engine(database_url: str, **kwargs: object) -> AsyncEngine:
+def create_engine(database_url: str, **kwargs: Any) -> AsyncEngine:
     # pool_pre_ping evita errores con conexiones que el proveedor cerró por inactividad.
-    return create_async_engine(database_url, pool_pre_ping=True, **kwargs)  # type: ignore[arg-type]
+    return create_async_engine(database_url, pool_pre_ping=True, **kwargs)
 
 
 def create_session_factory(engine: AsyncEngine) -> SessionFactory:

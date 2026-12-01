@@ -63,6 +63,10 @@ select = [
 ]
 ignore = ["RUF001", "RUF002", "RUF003"]  # tildes y signos del español en strings/comentarios
 
+[tool.ruff.lint.isort]
+# Hay una carpeta local alembic/ (migraciones): sin esto ruff confunde el paquete.
+known-third-party = ["alembic"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]  # assert y contraseñas falsas en tests
 
